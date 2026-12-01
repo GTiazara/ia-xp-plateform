@@ -84,6 +84,16 @@ def test_multiclass_task_can_replace_the_default():
     assert args.loss == "cross_entropy"
 
 
+def test_multilabel_task_can_replace_the_default():
+    cfg = load_config(["task=multilabel"])
+    args = namespace_from_config(cfg)
+
+    assert cfg.task.name == "multilabel"
+    assert cfg.task.loss == "bce"
+    assert args.task == "multilabel"
+    assert args.loss == "bce"
+
+
 def test_litlogger_group_can_replace_the_default_logger():
     cfg = load_config(["logger=litlogger"])
 

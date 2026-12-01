@@ -22,6 +22,7 @@ from ia_xp_plateform.metric import (
 from ia_xp_plateform.models.base import BaseModel
 from ia_xp_plateform.task.binary import BinaryTask
 from ia_xp_plateform.task.multiclass import MulticlassTask
+from ia_xp_plateform.task.multilabel import MultilabelTask
 
 
 class ClassificationModule(pl.LightningModule):
@@ -37,7 +38,7 @@ class ClassificationModule(pl.LightningModule):
         model: BaseModel,
         learning_rate: float = 1e-2,
         threshold: float = 0.5,
-        task: BinaryTask | MulticlassTask | None = None,
+        task: BinaryTask | MulticlassTask | MultilabelTask | None = None,
     ) -> None:
         """Initialise la tâche de classification.
 
@@ -51,7 +52,7 @@ class ClassificationModule(pl.LightningModule):
         threshold : float, optional
             Seuil au-dessus duquel la probabilité devient la classe `1`.
             Par défaut `0.5`.
-        task : BinaryTask | MulticlassTask | None, optional
+        task : BinaryTask | MulticlassTask | MultilabelTask | None, optional
             Tâche qui calcule la perte, la probabilité et les métriques.
             Par défaut, la tâche binaire et sa perte `bce`.
         """

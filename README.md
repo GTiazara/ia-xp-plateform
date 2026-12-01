@@ -307,6 +307,7 @@ nom et des paramètres.
 | `"standardize"`, `"min_max"`, `"clip"`, `"gaussian_noise"` | transformation d'entrée (`create_transform`) |
 | `"binary"` | tâche binaire (`create_task`) : sigmoïde, perte sur les logits, seuil |
 | `"multiclass"` | tâche multiclasse (`create_task`) : softmax, entropie croisée, argmax |
+| `"multilabel"` | tâche multilabel (`create_task`) : sigmoïde par label, BCE, seuil |
 
 ```python
 from ia_xp_plateform.factory import create_datamodule, create_model
@@ -354,9 +355,13 @@ la perte. La tâche multiclasse applique un softmax, calcule
 l'entropie croisée sur les logits, et prend pour classe l'indice du
 plus grand logit. Sa précision, son rappel et son F1 sont la moyenne
 des classes du modèle, y compris une classe absente de l'époque. Elle
-ne publie pas d'average precision. L'optimiseur est Adam. Le module
-journalise les noms que la tâche fournit, donc pour la tâche binaire
-`train_loss`, `val_loss`,
+ne publie pas d'average precision. La tâche multilabel applique une
+sigmoïde par logit, calcule l'entropie croisée binaire sur ces logits,
+et décide chaque label avec le seuil du module. Sa précision, son
+rappel et son F1 sont la moyenne des labels du modèle. Elle publie
+aussi une average precision moyenne (macro sur les labels). L'optimiseur
+est Adam. Le module journalise les noms que la tâche fournit, donc pour
+la tâche binaire `train_loss`, `val_loss`,
 `test_loss`, `train_acc`, `val_acc`, `test_acc`, puis, sur l'époque
 entière, `train_precision`, `val_precision`, `test_precision`,
 `train_recall`, `val_recall`, `test_recall`, `train_f1`, `val_f1`,
@@ -412,8 +417,11 @@ renvoie un logit. Pour la tâche binaire, `predict_proba` publie la
 sigmoïde de ce logit, et le CSV à une sortie garde `id`, `probability`
 et `prediction`. Pour la tâche multiclasse, `predict_proba` publie le
 softmax et `predict` l'indice du plus grand logit. Le CSV contient
-alors `prediction` et une colonne `probability_k` par classe. La
-prédiction doit nommer la même tâche que l'entraînement.
+alors `prediction` et une colonne `probability_k` par classe. Pour la
+tâche multilabel, chaque label a sa propre sigmoïde et sa propre
+décision au seuil : le CSV écrit `probability_k` et `prediction_k`.
+La prédiction doit nommer la même tâche que l'entraînement. Les
+tâches binaire et multiclasse ne changent pas.
 
 ```python
 import torch
@@ -490,7 +498,8 @@ conf/
 │   └── classification.yaml      # taux d'apprentissage, seuil
 ├── task/
 │   ├── binary.yaml              # tâche binaire, perte sur les logits
-│   └── multiclass.yaml          # tâche multiclasse, entropie croisée
+│   ├── multiclass.yaml          # tâche multiclasse, entropie croisée
+│   └── multilabel.yaml          # tâche multilabel, une décision par label
 ├── callbacks/
 │   └── default.yaml             # patience de l'arrêt anticipé
 ├── augmentation/

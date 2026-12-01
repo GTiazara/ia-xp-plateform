@@ -26,6 +26,7 @@ from ia_xp_plateform.factory.logger_factory import LOGGER_DIR_KEYS
 from ia_xp_plateform.models.base import BaseModel
 from ia_xp_plateform.task.binary import BinaryTask
 from ia_xp_plateform.task.multiclass import MulticlassTask
+from ia_xp_plateform.task.multilabel import MultilabelTask
 
 
 def add_data_arguments(parser: argparse.ArgumentParser, *, require_target: bool) -> None:
@@ -191,7 +192,9 @@ def build_model(args: argparse.Namespace, input_features: int) -> BaseModel:
     return create_model(args.model, **model_kwargs(args, input_features))
 
 
-def build_task(args: argparse.Namespace) -> BinaryTask | MulticlassTask | None:
+def build_task(
+    args: argparse.Namespace,
+) -> BinaryTask | MulticlassTask | MultilabelTask | None:
     """Tâche nommée par la configuration, ou None pour le défaut binaire.
 
     La commande argparse n'a pas de drapeau de tâche : sans l'attribut

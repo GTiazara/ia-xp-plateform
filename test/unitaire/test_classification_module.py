@@ -14,6 +14,7 @@ from ia_xp_plateform.models.mlp import MLP
 from ia_xp_plateform.models.perceptron import Perceptron
 from ia_xp_plateform.module import ClassificationModule
 from ia_xp_plateform.task.multiclass import MulticlassTask
+from ia_xp_plateform.task.multilabel import MultilabelTask
 
 
 class _TwoLayerClassifier(BaseModel):
@@ -66,6 +67,27 @@ def test_multiclass_refuses_a_class_index_past_the_last_one():
 
     with pytest.raises(ValueError, match="0 .. 2"):
         module.training_step((torch.zeros(1, 2), torch.tensor([[3.0]])), batch_idx=0)
+
+
+def test_multilabel_forward_is_the_sigmoid_of_the_logits():
+    model = MLP(input_features=2, output_features=2, hidden_features=4)
+    module = ClassificationModule(model=model, task=MultilabelTask())
+    x = torch.randn(4, 2)
+
+    assert torch.allclose(module(x), torch.sigmoid(model(x)))
+
+
+def test_multilabel_refuses_a_target_outside_unit_interval():
+    module = ClassificationModule(
+        model=MLP(input_features=2, output_features=2, hidden_features=4),
+        task=MultilabelTask(),
+    )
+
+    with pytest.raises(ValueError, match=r"\[0, 1\]"):
+        module.training_step(
+            (torch.zeros(1, 2), torch.tensor([[1.5, 0.0]])),
+            batch_idx=0,
+        )
 
 
 def test_a_target_of_two_is_refused_before_the_loss():

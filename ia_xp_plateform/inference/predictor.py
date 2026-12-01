@@ -19,6 +19,10 @@ from ia_xp_plateform.factory.model_factory import create_model
 from ia_xp_plateform.factory.task_factory import create_task
 from ia_xp_plateform.models.base import BaseModel
 from ia_xp_plateform.task.binary import BinaryTask
+from ia_xp_plateform.task.multiclass import MulticlassTask
+from ia_xp_plateform.task.multilabel import MultilabelTask
+
+_Task = BinaryTask | MulticlassTask | MultilabelTask
 
 # Dans le checkpoint de `ClassificationModule`, les poids du modèle sont
 # rangés sous le nom de l'attribut `self.model` : « model.linear.weight »
@@ -42,7 +46,7 @@ class Predictor:
         model: BaseModel,
         threshold: float = 0.5,
         device: str | torch.device = "cpu",
-        task: BinaryTask | None = None,
+        task: _Task | None = None,
     ) -> None:
         """Prépare le modèle pour l'inférence.
 
@@ -59,7 +63,7 @@ class Predictor:
             Par défaut `0.5`, comme `ClassificationModule`.
         device : str | torch.device, optional
             Appareil de calcul. Par défaut `"cpu"`.
-        task : BinaryTask | None, optional
+        task : BinaryTask | MulticlassTask | MultilabelTask | None, optional
             Tâche qui calcule la probabilité et la classe. Par défaut, la
             tâche binaire.
         """
@@ -90,7 +94,7 @@ class Predictor:
         model_kwargs: dict | None = None,
         threshold: float = 0.5,
         device: str | torch.device = "cpu",
-        task: BinaryTask | None = None,
+        task: _Task | None = None,
     ) -> "Predictor":
         """Reconstruit le modèle et charge ses poids depuis un checkpoint.
 
@@ -111,7 +115,7 @@ class Predictor:
             Seuil de classification. Par défaut `0.5`.
         device : str | torch.device, optional
             Appareil de calcul. Par défaut `"cpu"`.
-        task : BinaryTask | None, optional
+        task : BinaryTask | MulticlassTask | MultilabelTask | None, optional
             Tâche qui calcule la probabilité. Par défaut, la tâche binaire.
 
         Returns

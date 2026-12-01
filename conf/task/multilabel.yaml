@@ -1,0 +1,9 @@
+# Tâche multilabel.
+#
+# name est la clé de la factory. loss est la perte acceptée par cette
+# tâche. bce est l'entropie croisée binaire calculée sur les logits,
+# une décision par label. Le nombre de labels est output_features
+# (au moins 2). Le seuil du module s'applique à chaque label.
+
+name: multilabel
+loss: bce

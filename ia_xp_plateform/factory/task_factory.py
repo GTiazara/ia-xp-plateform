@@ -1,25 +1,27 @@
 """
 
 La factory de tâches construit une tâche à partir de son nom. Le reste
-de la plateforme n'importe pas `BinaryTask` ni `MulticlassTask` : il
-donne un nom et, éventuellement, le nom de la perte.
+de la plateforme n'importe pas les classes concrètes : il donne un nom
+et, éventuellement, le nom de la perte.
 
 """
 
 from ia_xp_plateform.task.binary import BinaryTask
 from ia_xp_plateform.task.multiclass import MulticlassTask
+from ia_xp_plateform.task.multilabel import MultilabelTask
 
 # Nom utilisé par la configuration -> classe concrète.
 TASKS: dict[str, type] = {
     "binary": BinaryTask,
     "multiclass": MulticlassTask,
+    "multilabel": MultilabelTask,
 }
 
 
 def create_task(
     name: str,
     loss: str | None = None,
-) -> BinaryTask | MulticlassTask:
+) -> BinaryTask | MulticlassTask | MultilabelTask:
     """Construit la tâche enregistrée sous `name`.
 
     Parameters
@@ -32,7 +34,7 @@ def create_task(
 
     Returns
     -------
-    BinaryTask | MulticlassTask
+    BinaryTask | MulticlassTask | MultilabelTask
         Tâche prête à calculer une perte et une probabilité.
 
     Raises
