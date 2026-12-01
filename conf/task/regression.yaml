@@ -1,0 +1,9 @@
+# Tâche de régression.
+#
+# name est la clé de la factory. loss est la perte acceptée : mse
+# (erreur quadratique moyenne) ou mae (erreur absolue moyenne).
+# La sortie du modèle est la prédiction : pas d'activation, le seuil
+# du module est ignoré.
+
+name: regression
+loss: mse

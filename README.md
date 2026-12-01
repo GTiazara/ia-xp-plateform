@@ -20,7 +20,8 @@ ia_xp_plateform/
 ├── models/
 │   ├── base.py                  # contrat commun des modèles
 │   ├── perceptron.py            # une couche linéaire
-│   └── mlp.py                   # profondeur, largeur, N sorties
+│   ├── mlp.py                   # profondeur, largeur, N sorties
+│   └── residual_mlp.py          # MLP avec connexions résiduelles
 ├── data/
 │   ├── dataset/
 │   │   ├── base.py              # x et y, rien d'autre
@@ -137,6 +138,29 @@ poetry run ia-xp-conf model=mlp model.hidden_features=16 model.hidden_layers=2 m
 ```
 
 `model.input_features` doit rester égal au nombre de colonnes attributs.
+
+## 4.2. Le MLP résiduel
+
+`ResidualMLP` projette les entrées vers une largeur cachée, puis empile
+des **blocs résiduels** : chaque bloc calcule une transformation et
+l'**ajoute** à son entrée (skip) avant une ReLU. On peut approfondir
+sans perdre le chemin direct du gradient. La tête linéaire renvoie des
+logits, comme le MLP. Même réglages : `hidden_features`,
+`hidden_layers`.
+
+```python
+model = create_model(
+    "residual_mlp",
+    input_features=2,
+    hidden_features=16,
+    hidden_layers=2,
+    output_features=1,
+)
+```
+
+```bash
+poetry run ia-xp-conf model=residual_mlp model.hidden_layers=2
+```
 
 ## 5. Le datamodule tabulaire
 
@@ -301,6 +325,7 @@ nom et des paramètres.
 | --- | --- |
 | `"perceptron"` | `Perceptron` |
 | `"mlp"` | `MLP` (`hidden_layers` couches cachées, `output_features` sorties) |
+| `"residual_mlp"` | `ResidualMLP` (blocs avec skip, mêmes hyperparamètres) |
 | `"table"` | `TableDataModule` |
 | `"tensorboard"` | `TensorBoardLogger` (logger par défaut) |
 | `"litlogger"` | `LitLogger` |
@@ -308,6 +333,7 @@ nom et des paramètres.
 | `"binary"` | tâche binaire (`create_task`) : sigmoïde, perte sur les logits, seuil |
 | `"multiclass"` | tâche multiclasse (`create_task`) : softmax, entropie croisée, argmax |
 | `"multilabel"` | tâche multilabel (`create_task`) : sigmoïde par label, BCE, seuil |
+| `"regression"` | tâche de régression (`create_task`) : pas d'activation, MSE/MAE, mae/rmse/r2 |
 
 ```python
 from ia_xp_plateform.factory import create_datamodule, create_model
@@ -359,9 +385,11 @@ ne publie pas d'average precision. La tâche multilabel applique une
 sigmoïde par logit, calcule l'entropie croisée binaire sur ces logits,
 et décide chaque label avec le seuil du module. Sa précision, son
 rappel et son F1 sont la moyenne des labels du modèle. Elle publie
-aussi une average precision moyenne (macro sur les labels). L'optimiseur
-est Adam. Le module journalise les noms que la tâche fournit, donc pour
-la tâche binaire `train_loss`, `val_loss`,
+aussi une average precision moyenne (macro sur les labels). La tâche de
+régression laisse la sortie du modèle telle quelle : pas d'activation,
+pas de seuil. Elle mesure `mae`, `rmse` et `r2`, sans matrice de
+confusion. L'optimiseur est Adam. Le module journalise les noms que la
+tâche fournit, donc pour la tâche binaire `train_loss`, `val_loss`,
 `test_loss`, `train_acc`, `val_acc`, `test_acc`, puis, sur l'époque
 entière, `train_precision`, `val_precision`, `test_precision`,
 `train_recall`, `val_recall`, `test_recall`, `train_f1`, `val_f1`,
@@ -420,8 +448,9 @@ softmax et `predict` l'indice du plus grand logit. Le CSV contient
 alors `prediction` et une colonne `probability_k` par classe. Pour la
 tâche multilabel, chaque label a sa propre sigmoïde et sa propre
 décision au seuil : le CSV écrit `probability_k` et `prediction_k`.
-La prédiction doit nommer la même tâche que l'entraînement. Les
-tâches binaire et multiclasse ne changent pas.
+Pour la régression, le CSV n'a que `prediction` (ou `prediction_k`) :
+aucune colonne de probabilité. La prédiction doit nommer la même tâche
+que l'entraînement. Les tâches de classification ne changent pas.
 
 ```python
 import torch
@@ -491,7 +520,9 @@ conf/
 ├── data/
 │   └── perceptron.yaml          # fichier tabulaire, cible, splits
 ├── model/
-│   └── perceptron.yaml          # nom de factory, entrées, sorties
+│   ├── perceptron.yaml          # nom de factory, entrées, sorties
+│   ├── mlp.yaml                 # MLP classique
+│   └── residual_mlp.yaml        # MLP résiduel
 ├── trainer/
 │   └── default.yaml             # époques, appareil
 ├── module/
@@ -499,7 +530,8 @@ conf/
 ├── task/
 │   ├── binary.yaml              # tâche binaire, perte sur les logits
 │   ├── multiclass.yaml          # tâche multiclasse, entropie croisée
-│   └── multilabel.yaml          # tâche multilabel, une décision par label
+│   ├── multilabel.yaml          # tâche multilabel, une décision par label
+│   └── regression.yaml          # tâche de régression, MSE ou MAE
 ├── callbacks/
 │   └── default.yaml             # patience de l'arrêt anticipé
 ├── augmentation/

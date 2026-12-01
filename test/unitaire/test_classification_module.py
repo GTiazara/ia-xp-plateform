@@ -15,6 +15,7 @@ from ia_xp_plateform.models.perceptron import Perceptron
 from ia_xp_plateform.module import ClassificationModule
 from ia_xp_plateform.task.multiclass import MulticlassTask
 from ia_xp_plateform.task.multilabel import MultilabelTask
+from ia_xp_plateform.task.regression import RegressionTask
 
 
 class _TwoLayerClassifier(BaseModel):
@@ -67,6 +68,15 @@ def test_multiclass_refuses_a_class_index_past_the_last_one():
 
     with pytest.raises(ValueError, match="0 .. 2"):
         module.training_step((torch.zeros(1, 2), torch.tensor([[3.0]])), batch_idx=0)
+
+
+def test_regression_forward_is_the_model_output():
+    model = MLP(input_features=2, output_features=1, hidden_features=4)
+    module = ClassificationModule(model=model, task=RegressionTask())
+    x = torch.randn(4, 2)
+
+    assert torch.allclose(module(x), model(x))
+    assert not hasattr(module.metrics["train"], "confusion_matrix")
 
 
 def test_multilabel_forward_is_the_sigmoid_of_the_logits():

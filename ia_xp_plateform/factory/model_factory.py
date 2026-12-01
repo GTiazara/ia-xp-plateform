@@ -2,20 +2,22 @@
 
 La factory de modèles construit un `BaseModel` à partir de son nom. Le
 reste de la plateforme (un futur entraîneur, une configuration) n'a pas
-besoin d'importer `Perceptron` ou `MLP` ni de connaître leur constructeur : il donne
-un nom et des paramètres, et récupère un modèle qui respecte le contrat
-`forward`.
+besoin d'importer chaque classe ni de connaître leur constructeur : il
+donne un nom et des paramètres, et récupère un modèle qui respecte le
+contrat `forward`.
 
 """
 
 from ia_xp_plateform.models.base import BaseModel
 from ia_xp_plateform.models.mlp import MLP
 from ia_xp_plateform.models.perceptron import Perceptron
+from ia_xp_plateform.models.residual_mlp import ResidualMLP
 
 # Nom utilisé par la configuration -> classe concrète.
 MODELS: dict[str, type[BaseModel]] = {
     "mlp": MLP,
     "perceptron": Perceptron,
+    "residual_mlp": ResidualMLP,
 }
 
 

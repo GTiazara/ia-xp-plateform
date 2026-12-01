@@ -234,6 +234,19 @@ def test_prediction_frame_keeps_one_binary_decision_per_output():
     ]
 
 
+def test_prediction_frame_writes_only_the_regression_value():
+    frame = prediction_frame(
+        [7],
+        torch.tensor([[2.5]]),
+        torch.tensor([[2.5]]),
+        "id",
+        regression=True,
+    )
+
+    assert list(frame.columns) == ["id", "prediction"]
+    assert "probability" not in frame.columns
+
+
 def test_a_multiclass_predictor_returns_the_class_index():
     model = MLP(input_features=2, output_features=3, hidden_features=4)
     predictor = Predictor(model, task=MulticlassTask())

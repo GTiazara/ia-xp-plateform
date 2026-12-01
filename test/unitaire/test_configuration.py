@@ -94,6 +94,16 @@ def test_multilabel_task_can_replace_the_default():
     assert args.loss == "bce"
 
 
+def test_regression_task_can_replace_the_default():
+    cfg = load_config(["task=regression"])
+    args = namespace_from_config(cfg)
+
+    assert cfg.task.name == "regression"
+    assert cfg.task.loss == "mse"
+    assert args.task == "regression"
+    assert args.loss == "mse"
+
+
 def test_litlogger_group_can_replace_the_default_logger():
     cfg = load_config(["logger=litlogger"])
 
@@ -121,6 +131,17 @@ def test_mlp_group_selects_the_hidden_layer_model():
     assert args.model == "mlp"
     assert args.output_features == int(cfg.model.output_features)
     assert args.hidden_features == int(cfg.model.hidden_features)
+    assert args.hidden_layers == int(cfg.model.hidden_layers)
+
+
+def test_residual_mlp_group_selects_the_residual_model():
+    cfg = load_config(["model=residual_mlp"])
+    args = namespace_from_config(cfg)
+
+    assert cfg.model.name == "residual_mlp"
+    assert_positive_int(cfg.model.hidden_features)
+    assert_positive_int(cfg.model.hidden_layers)
+    assert args.model == "residual_mlp"
     assert args.hidden_layers == int(cfg.model.hidden_layers)
 
 

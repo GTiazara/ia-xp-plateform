@@ -23,14 +23,18 @@ from ia_xp_plateform.models.base import BaseModel
 from ia_xp_plateform.task.binary import BinaryTask
 from ia_xp_plateform.task.multiclass import MulticlassTask
 from ia_xp_plateform.task.multilabel import MultilabelTask
+from ia_xp_plateform.task.regression import RegressionTask
+
+_Task = BinaryTask | MulticlassTask | MultilabelTask | RegressionTask
 
 
 class ClassificationModule(pl.LightningModule):
     """Entraînement d'un `BaseModel` pour la tâche reçue.
 
-    Le modèle reçu doit renvoyer des logits. La tâche en fait une
-    probabilité, une perte et une classe. Sans tâche nommée, c'est la
-    tâche binaire qui est utilisée.
+    Le modèle renvoie une sortie brute. La tâche en fait la valeur
+    publiée (probabilité ou prédiction continue), la perte et la
+    décision. Sans tâche nommée, c'est la tâche binaire. Le nom du
+    module reste historique : il entraîne aussi la régression.
     """
 
     def __init__(
@@ -38,7 +42,7 @@ class ClassificationModule(pl.LightningModule):
         model: BaseModel,
         learning_rate: float = 1e-2,
         threshold: float = 0.5,
-        task: BinaryTask | MulticlassTask | MultilabelTask | None = None,
+        task: _Task | None = None,
     ) -> None:
         """Initialise la tâche de classification.
 
@@ -52,8 +56,8 @@ class ClassificationModule(pl.LightningModule):
         threshold : float, optional
             Seuil au-dessus duquel la probabilité devient la classe `1`.
             Par défaut `0.5`.
-        task : BinaryTask | MulticlassTask | MultilabelTask | None, optional
-            Tâche qui calcule la perte, la probabilité et les métriques.
+        task : BinaryTask | MulticlassTask | MultilabelTask | RegressionTask | None, optional
+            Tâche qui calcule la perte, la sortie publiée et les métriques.
             Par défaut, la tâche binaire et sa perte `bce`.
         """
         super().__init__()
@@ -123,9 +127,13 @@ class ClassificationModule(pl.LightningModule):
         TensorBoard range les effectifs sous `{stage}_confusion_matrix`
         et la part de chaque classe réelle sous
         `{stage}_confusion_matrix_normalized`, une image par époque.
-        Un logger sans `add_figure` (le CSV, par exemple) est ignoré.
+        Une tâche sans `confusion_matrix` (la régression) ne journalise
+        rien. Un logger sans `add_figure` (le CSV, par exemple) est ignoré.
         """
-        counts = self.metrics[stage].confusion_matrix()
+        metrics = self.metrics[stage]
+        if not hasattr(metrics, "confusion_matrix"):
+            return
+        counts = metrics.confusion_matrix()
         figures = {
             f"{stage}_confusion_matrix": confusion_matrix_figure(
                 counts,

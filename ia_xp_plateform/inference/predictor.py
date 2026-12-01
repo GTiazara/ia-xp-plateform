@@ -21,8 +21,9 @@ from ia_xp_plateform.models.base import BaseModel
 from ia_xp_plateform.task.binary import BinaryTask
 from ia_xp_plateform.task.multiclass import MulticlassTask
 from ia_xp_plateform.task.multilabel import MultilabelTask
+from ia_xp_plateform.task.regression import RegressionTask
 
-_Task = BinaryTask | MulticlassTask | MultilabelTask
+_Task = BinaryTask | MulticlassTask | MultilabelTask | RegressionTask
 
 # Dans le checkpoint de `ClassificationModule`, les poids du modèle sont
 # rangés sous le nom de l'attribut `self.model` : « model.linear.weight »
@@ -63,9 +64,9 @@ class Predictor:
             Par défaut `0.5`, comme `ClassificationModule`.
         device : str | torch.device, optional
             Appareil de calcul. Par défaut `"cpu"`.
-        task : BinaryTask | MulticlassTask | MultilabelTask | None, optional
-            Tâche qui calcule la probabilité et la classe. Par défaut, la
-            tâche binaire.
+        task : BinaryTask | MulticlassTask | MultilabelTask | RegressionTask | None, optional
+            Tâche qui calcule la sortie publiée et la décision. Par défaut,
+            la tâche binaire.
         """
         if not isinstance(model, BaseModel):
             raise TypeError(
@@ -115,8 +116,8 @@ class Predictor:
             Seuil de classification. Par défaut `0.5`.
         device : str | torch.device, optional
             Appareil de calcul. Par défaut `"cpu"`.
-        task : BinaryTask | MulticlassTask | MultilabelTask | None, optional
-            Tâche qui calcule la probabilité. Par défaut, la tâche binaire.
+        task : BinaryTask | MulticlassTask | MultilabelTask | RegressionTask | None, optional
+            Tâche qui calcule la sortie publiée. Par défaut, la tâche binaire.
 
         Returns
         -------

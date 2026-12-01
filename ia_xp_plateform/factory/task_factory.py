@@ -9,19 +9,23 @@ et, éventuellement, le nom de la perte.
 from ia_xp_plateform.task.binary import BinaryTask
 from ia_xp_plateform.task.multiclass import MulticlassTask
 from ia_xp_plateform.task.multilabel import MultilabelTask
+from ia_xp_plateform.task.regression import RegressionTask
 
 # Nom utilisé par la configuration -> classe concrète.
 TASKS: dict[str, type] = {
     "binary": BinaryTask,
     "multiclass": MulticlassTask,
     "multilabel": MultilabelTask,
+    "regression": RegressionTask,
 }
+
+_Task = BinaryTask | MulticlassTask | MultilabelTask | RegressionTask
 
 
 def create_task(
     name: str,
     loss: str | None = None,
-) -> BinaryTask | MulticlassTask | MultilabelTask:
+) -> _Task:
     """Construit la tâche enregistrée sous `name`.
 
     Parameters
@@ -29,13 +33,12 @@ def create_task(
     name : str
         Nom de la tâche, une clé de `TASKS`.
     loss : str | None, optional
-        Nom de la perte. Absent : chaque tâche prend son propre défaut
-        (`bce` ou `cross_entropy`).
+        Nom de la perte. Absent : chaque tâche prend son propre défaut.
 
     Returns
     -------
-    BinaryTask | MulticlassTask | MultilabelTask
-        Tâche prête à calculer une perte et une probabilité.
+    BinaryTask | MulticlassTask | MultilabelTask | RegressionTask
+        Tâche prête à calculer une perte et une sortie.
 
     Raises
     ------

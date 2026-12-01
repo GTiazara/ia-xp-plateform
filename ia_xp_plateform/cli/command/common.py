@@ -27,6 +27,7 @@ from ia_xp_plateform.models.base import BaseModel
 from ia_xp_plateform.task.binary import BinaryTask
 from ia_xp_plateform.task.multiclass import MulticlassTask
 from ia_xp_plateform.task.multilabel import MultilabelTask
+from ia_xp_plateform.task.regression import RegressionTask
 
 
 def add_data_arguments(parser: argparse.ArgumentParser, *, require_target: bool) -> None:
@@ -194,7 +195,7 @@ def build_model(args: argparse.Namespace, input_features: int) -> BaseModel:
 
 def build_task(
     args: argparse.Namespace,
-) -> BinaryTask | MulticlassTask | MultilabelTask | None:
+) -> BinaryTask | MulticlassTask | MultilabelTask | RegressionTask | None:
     """Tâche nommée par la configuration, ou None pour le défaut binaire.
 
     La commande argparse n'a pas de drapeau de tâche : sans l'attribut

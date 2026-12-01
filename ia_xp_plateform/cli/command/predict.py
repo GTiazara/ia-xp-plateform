@@ -16,6 +16,7 @@ from ia_xp_plateform.cli.command.common import (
     read_table,
 )
 from ia_xp_plateform.inference import Predictor
+from ia_xp_plateform.task.regression import RegressionTask
 
 
 def prediction_frame(
@@ -23,15 +24,26 @@ def prediction_frame(
     probabilities: torch.Tensor,
     classes: torch.Tensor,
     id_column: str,
+    *,
+    regression: bool = False,
 ) -> pd.DataFrame:
     """Tableau identifiant, probabilités et classe, selon la forme reçue.
 
     Une probabilité et une classe : `probability` et `prediction`.
     Plusieurs probabilités et une seule classe : `prediction` puis
     `probability_0` … . Autant de classes que de probabilités : une
-    paire `probability_k`, `prediction_k` par sortie.
+    paire `probability_k`, `prediction_k` par sortie. En régression :
+    seulement `prediction` ou `prediction_k`, sans colonne de
+    probabilité.
     """
     result = pd.DataFrame({id_column: identifiers})
+    if regression:
+        if classes.shape[-1] == 1:
+            result["prediction"] = classes[:, 0].numpy()
+        else:
+            for index in range(classes.shape[1]):
+                result[f"prediction_{index}"] = classes[:, index].numpy()
+        return result
     if classes.shape[-1] == 1 and probabilities.shape[-1] == 1:
         result["probability"] = probabilities[:, 0].numpy()
         result["prediction"] = classes[:, 0].numpy()
@@ -47,7 +59,7 @@ def prediction_frame(
 
 
 def run_predict(args: argparse.Namespace) -> None:
-    """Écrit un CSV : identifiant, probabilité, classe prédite."""
+    """Écrit un CSV : identifiant, et selon la tâche probabilités / prédiction."""
     dataframe = read_table(args.data, hdf_key=args.hdf_key)
     columns = feature_columns_of(dataframe, args)
     if args.input_features is not None and args.input_features != len(columns):
@@ -56,12 +68,13 @@ def run_predict(args: argparse.Namespace) -> None:
             f"attributs sont au nombre de {len(columns)}."
         )
 
+    task = build_task(args)
     predictor = Predictor.from_checkpoint(
         args.checkpoint,
         model_name=args.model,
         model_kwargs=model_kwargs(args, len(columns)),
         threshold=args.threshold,
-        task=build_task(args),
+        task=task,
     )
     features = inputs_of(dataframe, columns)
     preprocessing = build_preprocessing(args)
@@ -75,6 +88,7 @@ def run_predict(args: argparse.Namespace) -> None:
         probabilities,
         classes,
         args.id_column,
+        regression=isinstance(predictor.task, RegressionTask),
     )
 
     output = Path(args.output)
